@@ -24,12 +24,16 @@ create table if not exists public.it_tickets (
   updated_at timestamptz not null default now()
 );
 
+grant usage on schema public to authenticated;
+grant select, insert, update on public.it_tickets to authenticated;
+
 alter table public.it_tickets enable row level security;
 
 drop policy if exists "adam tickets owner only" on public.it_tickets;
 create policy "adam tickets owner only" on public.it_tickets
   for all to authenticated
-  using (true) with check (true);
+  using (created_by = auth.uid())
+  with check (created_by = auth.uid());
 
 -- Private bucket for payment proof uploads (owner dashboard only).
 insert into storage.buckets (id, name, public)
