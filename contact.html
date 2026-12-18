@@ -24,23 +24,38 @@ label{display:block;font-weight:700;margin:14px 0 5px}input,select,textarea{widt
 <main class="wrap"><div class="card"><h2>Build your order message</h2>
 <p class="muted">Fill this in, copy the message, and send it to us on WhatsApp, Facebook or Fiverr. (Contact number/link will be added here soon — please message us through the channel where you found Al Mahir Service.)</p>
 <label>Your name / shop<input id="f-name" placeholder="e.g. Rahman Motors"></label>
+<label>Contact (WhatsApp / email)<input id="f-contact" placeholder="e.g. +8801XXXXXXXXX or you@email.com"></label>
 <label>Service<select id="f-package"><option>Basic — $15</option><option>Standard — $30</option><option>Premium — $50</option><option>Data entry — ask for quote</option><option>Logistics coordinator / documents — ask for quote</option><option>Document making — ask for quote</option><option>Summary reports / code lists — ask for quote</option></select></label>
 <label>About how many rows / records?<input id="f-rows" placeholder="e.g. 500"></label>
 <label>File type<select id="f-format"><option>Excel</option><option>Google Sheets</option><option>Not sure — please suggest</option></select></label>
 <label>What do you need?<textarea id="f-notes" rows="4" placeholder="Describe your data or documents"></textarea></label>
 <label>Your message<textarea id="order-message" rows="7" readonly></textarea></label>
-<p><button class="btn" id="copy-btn" type="button">Copy message</button> <span id="copy-status" class="muted"></span></p></div>
+<p><button class="btn" id="copy-btn" type="button">Copy message</button> <button class="btn" id="send-btn" type="button">Send order</button> <span id="copy-status" class="muted"></span> <span id="send-status" class="muted" aria-live="polite"></span></p></div>
 <script>
 function build(){var v=id=>document.getElementById(id).value.trim();var L=["Hello Al Mahir Service, I would like to order a service."];
-if(v("f-name"))L.push("Name / shop: "+v("f-name"));L.push("Service: "+v("f-package"));
+if(v("f-name"))L.push("Name / shop: "+v("f-name"));if(v("f-contact"))L.push("Contact: "+v("f-contact"));L.push("Service: "+v("f-package"));
 if(v("f-rows"))L.push("About how many rows / records: "+v("f-rows"));L.push("File type: "+v("f-format"));
 if(v("f-notes"))L.push("What I need: "+v("f-notes"));L.push("Please confirm the price and next steps. Thank you.");
 document.getElementById("order-message").value=L.join("\n");}
-["f-name","f-package","f-rows","f-format","f-notes"].forEach(id=>{document.getElementById(id).addEventListener("input",build);document.getElementById(id).addEventListener("change",build);});
+["f-name","f-contact","f-package","f-rows","f-format","f-notes"].forEach(id=>{document.getElementById(id).addEventListener("input",build);document.getElementById(id).addEventListener("change",build);});
 document.getElementById("copy-btn").addEventListener("click",function(){var t=document.getElementById("order-message");
 function done(){document.getElementById("copy-status").textContent="Copied — paste it in WhatsApp, Facebook or Fiverr.";}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){t.select();document.execCommand("copy");done();});}
 else{t.select();document.execCommand("copy");done();}});
+/* Supabase order save (publishable anon key, INSERT only) */
+document.getElementById("send-btn").addEventListener("click",function(){
+  var btn=this, status=document.getElementById("send-status");
+  var v=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
+  if(typeof buildMessage==="function")buildMessage(); if(typeof build==="function")build();
+  var pkg=v("f-package");
+  var payload={customer_name:v("f-name")||null,contact:v("f-contact")||null,service:pkg||null,package:pkg||null,message:v("order-message")||null};
+  btn.disabled=true; status.textContent="Sending...";
+  fetch("https://sjpuglcwdkpdswtlpugq.supabase.co/rest/v1/customer_orders",{method:"POST",headers:{"apikey":"sb_publishable_NnPn1g9a9x4KWl4tM8A9Vg_d-d4rQwA","Authorization":"Bearer sb_publishable_NnPn1g9a9x4KWl4tM8A9Vg_d-d4rQwA","Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);status.textContent="Order saved. Thank you!";})
+  .catch(function(){status.textContent="Sorry, order could not be saved. Please copy the message and send it to us instead.";})
+  .finally(function(){btn.disabled=false;});
+});
+
 build();
 </script></main>
 <footer><strong>Al Mahir Service</strong> · Chittagong, Bangladesh · Serving clients worldwide<br>

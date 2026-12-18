@@ -471,6 +471,10 @@ footer{background:var(--navy);color:#c9d6e2;padding:38px 0 calc(38px + max(env(s
           <input id="f-name" type="text" placeholder="e.g. Ahmed — Al Noor Garage" autocomplete="name">
         </div>
         <div class="field">
+          <label for="f-contact">Contact (WhatsApp / email)</label>
+          <input id="f-contact" type="text" placeholder="e.g. +8801XXXXXXXXX or you@email.com" autocomplete="email">
+        </div>
+        <div class="field">
           <label for="f-package">Package</label>
           <select id="f-package">
             <option>Basic — $15 (up to 100 rows)</option>
@@ -506,7 +510,9 @@ footer{background:var(--navy);color:#c9d6e2;padding:38px 0 calc(38px + max(env(s
         <textarea id="order-message" readonly aria-label="Your order message"></textarea>
         <div class="copy-row">
           <button class="btn btn-dark" id="copy-btn" type="button">Copy message</button>
+          <button class="btn btn-primary" id="send-btn" type="button">Send order</button>
           <span class="copy-status" id="copy-status" aria-live="polite"></span>
+          <span class="copy-status" id="send-status" aria-live="polite"></span>
         </div>
       </div>
     </div>
@@ -678,12 +684,14 @@ document.getElementById("part-search").addEventListener("input",doSearch);
 /* order message */
 function buildMessage(){
   var name=document.getElementById("f-name").value.trim();
+  var contact=document.getElementById("f-contact").value.trim();
   var pkg=document.getElementById("f-package").value;
   var rows=document.getElementById("f-rows").value.trim();
   var format=document.getElementById("f-format").value;
   var notes=document.getElementById("f-notes").value.trim();
   var lines=["Hello Al Mahir Service, I would like to order a service."];
   if(name)lines.push("Name / shop: "+name);
+  if(contact)lines.push("Contact: "+contact);
   lines.push("Package: "+pkg);
   if(rows)lines.push("About how many rows / records: "+rows);
   lines.push("File type: "+format);
@@ -691,7 +699,7 @@ function buildMessage(){
   lines.push("Please confirm the price and next steps. Thank you.");
   document.getElementById("order-message").value=lines.join("\n");
 }
-["f-name","f-package","f-rows","f-format","f-notes"].forEach(function(id){
+["f-name","f-contact","f-package","f-rows","f-format","f-notes"].forEach(function(id){
   document.getElementById(id).addEventListener("input",buildMessage);
   document.getElementById(id).addEventListener("change",buildMessage);
 });
@@ -709,6 +717,20 @@ document.getElementById("copy-btn").addEventListener("click",function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();document.execCommand("copy");done();});
   }else{ta.select();document.execCommand("copy");done();}
+});
+
+/* Supabase order save (publishable anon key, INSERT only) */
+document.getElementById("send-btn").addEventListener("click",function(){
+  var btn=this, status=document.getElementById("send-status");
+  var v=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
+  if(typeof buildMessage==="function")buildMessage(); if(typeof build==="function")build();
+  var pkg=v("f-package");
+  var payload={customer_name:v("f-name")||null,contact:v("f-contact")||null,service:pkg||null,package:pkg||null,message:v("order-message")||null};
+  btn.disabled=true; status.textContent="Sending...";
+  fetch("https://sjpuglcwdkpdswtlpugq.supabase.co/rest/v1/customer_orders",{method:"POST",headers:{"apikey":"sb_publishable_NnPn1g9a9x4KWl4tM8A9Vg_d-d4rQwA","Authorization":"Bearer sb_publishable_NnPn1g9a9x4KWl4tM8A9Vg_d-d4rQwA","Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);status.textContent="Order saved. Thank you!";})
+  .catch(function(){status.textContent="Sorry, order could not be saved. Please copy the message and send it to us instead.";})
+  .finally(function(){btn.disabled=false;});
 });
 
 renderFilters();renderSheet();renderPivot();buildMessage();
