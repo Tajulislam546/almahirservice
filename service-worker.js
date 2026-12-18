@@ -1,4 +1,4 @@
-const CACHE = "almahirservice-v1";
+const CACHE = "almahirservice-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const ASSETS = [
   "./logistics.html",
   "./prices.html",
   "./contact.html",
+  "./admin.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png"

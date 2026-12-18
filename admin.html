@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner Dashboard — Al Mahir Service</title><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101c28">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#eef1f4;--surface:#fff;--ink:#121a22;--muted:#5a6874;--line:#d3dbe2;--navy:#101c28;--navy2:#182b3d;--red:#c1272d;--red-dark:#9c1c22;--yellow:#ffd23f;--green:#147a4d}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1218;--surface:#151f29;--ink:#edf2f6;--muted:#a7b4c0;--line:#2a3a49}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.55}
+header{background:var(--navy);color:#fff}.bar{max-width:1100px;margin:auto;padding:14px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mark{width:42px;height:42px;border-radius:11px;background:var(--red);display:grid;place-items:center;font-weight:900;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.brand{font-weight:900;color:#fff;text-decoration:none;line-height:1.1}.brand small{display:block;color:#b9c8d6;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+.bar .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.who{color:#c9d6e2;font-size:14px}
+.wrap{max-width:1100px;margin:auto;padding:28px 20px 48px}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff}.hero .wrap{padding:36px 20px}
+.eyebrow{color:var(--yellow);font-family:monospace;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:10px 0 6px}h2{margin:0 0 6px}h3{margin:0 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(16,28,40,.08);margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:11px 18px;border-radius:12px;border:0;cursor:pointer;font:inherit}
+.btn:hover{background:var(--red-dark)}.btn.yellow{background:var(--yellow);color:#3d3200}.btn.yellow:hover{background:#ffdd6b}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}.btn.small{padding:7px 12px;font-size:14px;border-radius:9px}
+.btn:disabled{opacity:.55;cursor:wait}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.muted{color:var(--muted)}.err{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}
+.hidden{display:none!important}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:14px 0}.toolbar>div{flex:1;min-width:180px}.toolbar label{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scroll{overflow-x:auto}.msg{white-space:pre-wrap;word-break:break-word;max-width:340px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--yellow);color:#3d3200}
+.badge.done{background:#e2f2e9;color:var(--green)}.badge.cancelled{background:#f6dede;color:var(--red)}
+td select{width:auto;padding:6px 8px;font-size:14px}.actions{display:flex;gap:6px;flex-wrap:wrap}
+footer{background:var(--navy);color:#d7e2ec;text-align:center;padding:24px 20px}footer a{color:var(--yellow);margin:0 7px}
+/* invoice */
+#invoice{background:#fff;color:#121a22;border:1px solid var(--line);border-radius:14px;padding:34px;margin-top:18px}
+#invoice .inv-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:4px solid var(--yellow);padding-bottom:16px}
+#invoice .inv-brand{font-size:26px;font-weight:900}#invoice .inv-brand span{color:var(--red)}
+#invoice table{margin:18px 0}#invoice td,#invoice th{border-bottom:1px solid #d3dbe2}
+#invoice .total{font-size:22px;font-weight:900;text-align:right}
+@media print{
+  body{background:#fff}header,.hero,footer,#login-card,#orders-card,#inventory-card,.no-print{display:none!important}
+  .wrap{padding:0;max-width:none}#invoice-card{border:0;box-shadow:none;padding:0;margin:0}
+  #invoice{border:0;border-radius:0;margin:0;padding:10px}
+}
+</style></head><body>
+<header><div class="bar">
+  <span class="mark">AM</span>
+  <a class="brand" href="index.html">Al Mahir Service<small>Owner Dashboard</small></a>
+  <div class="sp"><span class="who" id="who"></span>
+  <a class="btn yellow small" href="index.html">Website</a>
+  <button class="btn small hidden" id="logout-btn" type="button">Log out</button></div>
+</div></header>
+<div class="hero"><div class="wrap"><span class="eyebrow">Owner control</span>
+<h1>Dashboard</h1><p style="color:#c9d6e2;margin:0">Manage customer orders, make invoices, and keep inventory data — from your phone or computer.</p></div></div>
+
+<main class="wrap">
+  <!-- LOGIN -->
+  <section class="card" id="login-card">
+    <h2>Owner login</h2>
+    <p class="muted">Sign in with the owner email and password created in Supabase Authentication.</p>
+    <form id="login-form">
+      <div class="grid">
+        <div><label>Email<input id="login-email" type="email" required autocomplete="username" placeholder="owner@email.com"></label></div>
+        <div><label>Password<input id="login-password" type="password" required autocomplete="current-password" placeholder="Your password"></label></div>
+      </div>
+      <p><button class="btn" id="login-btn" type="submit">Log in</button> <span id="login-status" aria-live="polite"></span></p>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+  <!-- ORDERS -->
+  <section class="card" id="orders-card">
+    <h2>Customer orders</h2>
+    <p class="muted" id="orders-count">Loading…</p>
+    <div class="toolbar">
+      <div><label>Search<input id="order-search" placeholder="Name, contact, service…"></label></div>
+      <div><label>Status filter<select id="status-filter">
+        <option value="">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option>
+        <option value="in_progress">In progress</option><option value="done">Done</option><option value="cancelled">Cancelled</option>
+      </select></label></div>
+      <button class="btn ghost" id="refresh-orders" type="button">Refresh</button>
+    </div>
+    <p id="orders-status" aria-live="polite"></p>
+    <div class="scroll"><table><thead><tr>
+      <th>Date</th><th>Customer</th><th>Service / Package</th><th>Message</th><th>Status</th><th>Actions</th>
+    </tr></thead><tbody id="orders-body"></tbody></table></div>
+  </section>
+
+  <!-- INVOICE -->
+  <section class="card" id="invoice-card">
+    <div class="no-print">
+    <h2>Invoice maker</h2>
+    <p class="muted">Pick an order to fill the details, or type them manually. Then print or save as PDF.</p>
+    <label>Select order (optional)<select id="inv-order"><option value="">— Manual invoice —</option></select></label>
+    <div class="grid">
+      <div><label>Customer name<input id="inv-customer" placeholder="e.g. Rahman Motors"></label></div>
+      <div><label>Contact<input id="inv-contact" placeholder="WhatsApp / email"></label></div>
+      <div><label>Service<input id="inv-service" placeholder="e.g. Data entry — Standard package"></label></div>
+      <div><label>Amount<input id="inv-amount" type="number" min="0" step="0.01" placeholder="30"></label></div>
+      <div><label>Currency<select id="inv-currency"><option>USD</option><option>BDT</option><option>AED</option></select></label></div>
+      <div><label>Invoice number<input id="inv-number"></label></div>
+      <div><label>Date<input id="inv-date" type="date"></label></div>
+    </div>
+    <label>Notes<textarea id="inv-notes" rows="2" placeholder="Payment terms, thank-you note…"></textarea></label>
+    <p><button class="btn yellow" id="inv-generate" type="button">Generate invoice</button>
+       <button class="btn" id="inv-print" type="button">Print / Save PDF</button></p>
+    </div>
+    <div id="invoice" class="hidden"></div>
+  </section>
+
+  <!-- INVENTORY -->
+  <section class="card" id="inventory-card">
+    <h2>Inventory data</h2>
+    <p class="muted">Stored inventory items (inventory_items table).</p>
+    <form id="inv-item-form"><div class="grid">
+      <div><label>Part name<input id="it-name" required placeholder="Oil Filter"></label></div>
+      <div><label>Part no.<input id="it-no" placeholder="OF-001"></label></div>
+      <div><label>Brand<input id="it-brand" placeholder="Toyota"></label></div>
+      <div><label>Car model<input id="it-model" placeholder="Corolla"></label></div>
+      <div><label>Stock<input id="it-stock" type="number" step="1" placeholder="20"></label></div>
+      <div><label>Price<input id="it-price" type="number" min="0" step="0.01" placeholder="20"></label></div>
+    </div>
+    <p><button class="btn" type="submit">Add item</button> <span id="item-status" aria-live="polite"></span></p></form>
+    <div class="scroll"><table><thead><tr>
+      <th>Part</th><th>Part no.</th><th>Brand</th><th>Model</th><th>Stock</th><th>Price</th><th>Value</th><th></th>
+    </tr></thead><tbody id="items-body"></tbody></table></div>
+  </section>
+  </div>
+</main>
+
+<footer><strong>Al Mahir Service</strong> · Chittagong, Bangladesh · Serving clients worldwide<br>
+<a href="index.html">Home</a><a href="services.html">Services</a><a href="logistics.html">Logistics</a><a href="prices.html">Prices</a><a href="contact.html">Contact / Order</a></footer>
+
+<script>
+var SUPABASE_URL = "https://sjpuglcwdkpdswtlpugq.supabase.co";
+var SUPABASE_KEY = "sb_publishable_NnPn1g9a9x4KWl4tM8A9Vg_d-d4rQwA";
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var STATUSES = ["new","contacted","in_progress","done","cancelled"];
+var orders = [];
+
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmtDate(s){if(!s)return "";var d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString();}
+function statusLabel(s){return {new:"New",contacted:"Contacted",in_progress:"In progress",done:"Done",cancelled:"Cancelled"}[s]||s||"New";}
+
+/* ---------- Auth ---------- */
+function showApp(user){
+  el("login-card").classList.toggle("hidden", !!user);
+  el("app").classList.toggle("hidden", !user);
+  el("logout-btn").classList.toggle("hidden", !user);
+  el("who").textContent = user ? user.email : "";
+  if(user){ loadOrders(); loadItems(); }
+}
+sb.auth.getSession().then(function(r){ showApp(r.data.session ? r.data.session.user : null); });
+sb.auth.onAuthStateChange(function(_e, session){ showApp(session ? session.user : null); });
+
+el("login-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var btn = el("login-btn"), st = el("login-status");
+  btn.disabled = true; st.className = "muted"; st.textContent = "Signing in…";
+  sb.auth.signInWithPassword({email: el("login-email").value.trim(), password: el("login-password").value})
+    .then(function(r){
+      if(r.error) throw r.error;
+      st.className = "ok"; st.textContent = "Welcome back!";
+    })
+    .catch(function(e){ st.className = "err"; st.textContent = e.message || "Login failed. Check email and password."; })
+    .finally(function(){ btn.disabled = false; });
+});
+el("logout-btn").addEventListener("click", function(){ sb.auth.signOut(); });
+
+/* ---------- Orders ---------- */
+function loadOrders(){
+  el("orders-status").className = "muted"; el("orders-status").textContent = "Loading orders…";
+  sb.from("customer_orders")
+    .select("id,customer_name,contact,service,package,message,status,created_at")
+    .order("created_at", {ascending:false})
+    .then(function(r){
+      if(r.error) throw r.error;
+      orders = r.data || [];
+      el("orders-status").textContent = "";
+      renderOrders(); renderInvoiceOrderOptions();
+    })
+    .catch(function(e){
+      el("orders-status").className = "err";
+      el("orders-status").textContent = "Could not load orders: " + (e.message||e) +
+        " (If this mentions permission/RLS, add authenticated policies for customer_orders in Supabase.)";
+    });
+}
+function renderOrders(){
+  var q = el("order-search").value.trim().toLowerCase();
+  var f = el("status-filter").value;
+  var rows = orders.filter(function(o){
+    if(f && (o.status||"new") !== f) return false;
+    if(!q) return true;
+    return [o.customer_name,o.contact,o.service,o.package,o.message].join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  el("orders-count").textContent = orders.length + " order(s) total · showing " + rows.length;
+  el("orders-body").innerHTML = rows.map(function(o){
+    var opts = STATUSES.map(function(s){
+      return '<option value="'+s+'"'+((o.status||"new")===s?" selected":"")+'>'+statusLabel(s)+'</option>';
+    }).join("");
+    return "<tr><td>"+fmtDate(o.created_at)+"</td>"+
+      "<td><strong>"+esc(o.customer_name||"—")+"</strong><br><span class='muted'>"+esc(o.contact||"")+"</span></td>"+
+      "<td>"+esc(o.service||"")+(o.package&&o.package!==o.service?"<br><span class='muted'>"+esc(o.package)+"</span>":"")+"</td>"+
+      "<td class='msg'>"+esc(o.message||"")+"</td>"+
+      "<td><span class='badge "+esc(o.status||"new")+"'>"+statusLabel(o.status)+"</span><br>"+
+        "<select data-status-for='"+esc(o.id)+"' aria-label='Change status'>"+opts+"</select></td>"+
+      "<td><div class='actions'>"+
+        "<button class='btn yellow small' type='button' data-invoice-for='"+esc(o.id)+"'>Invoice</button>"+
+        "<button class='btn small' type='button' data-delete-for='"+esc(o.id)+"'>Delete</button>"+
+      "</div></td></tr>";
+  }).join("") || "<tr><td colspan='6' class='muted'>No orders found.</td></tr>";
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-status-for]"), function(sel){
+    sel.addEventListener("change", function(){ updateStatus(sel.getAttribute("data-status-for"), sel.value); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-delete-for]"), function(btn){
+    btn.addEventListener("click", function(){ deleteOrder(btn.getAttribute("data-delete-for")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-invoice-for]"), function(btn){
+    btn.addEventListener("click", function(){
+      el("inv-order").value = btn.getAttribute("data-invoice-for");
+      fillInvoiceFromOrder(); generateInvoice();
+      el("invoice-card").scrollIntoView({behavior:"smooth"});
+    });
+  });
+}
+function updateStatus(id, status){
+  sb.from("customer_orders").update({status:status}).eq("id",id).then(function(r){
+    if(r.error){ alert("Status update failed: "+r.error.message); loadOrders(); return; }
+    var o = orders.find(function(x){return String(x.id)===String(id);});
+    if(o) o.status = status;
+    renderOrders();
+  });
+}
+function deleteOrder(id){
+  if(!confirm("Delete this order permanently?")) return;
+  sb.from("customer_orders").delete().eq("id",id).then(function(r){
+    if(r.error){ alert("Delete failed: "+r.error.message); return; }
+    orders = orders.filter(function(x){return String(x.id)!==String(id);});
+    renderOrders(); renderInvoiceOrderOptions();
+  });
+}
+el("order-search").addEventListener("input", renderOrders);
+el("status-filter").addEventListener("change", renderOrders);
+el("refresh-orders").addEventListener("click", loadOrders);
+
+/* ---------- Invoice ---------- */
+function newInvoiceNumber(){
+  var d = new Date(), p = function(n){return String(n).padStart(2,"0");};
+  return "AMS-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.floor(1000+Math.random()*9000);
+}
+el("inv-number").value = newInvoiceNumber();
+el("inv-date").value = new Date().toISOString().slice(0,10);
+
+function renderInvoiceOrderOptions(){
+  var cur = el("inv-order").value;
+  el("inv-order").innerHTML = '<option value="">— Manual invoice —</option>' + orders.map(function(o){
+    return '<option value="'+esc(o.id)+'">'+esc((o.customer_name||"Customer")+" · "+(o.service||o.package||"Order")+" · "+fmtDate(o.created_at))+'</option>';
+  }).join("");
+  el("inv-order").value = cur;
+}
+function amountFromPackage(text){
+  var m = String(text||"").match(/\$\s*([0-9]+(?:\.[0-9]+)?)/);
+  return m ? m[1] : "";
+}
+function fillInvoiceFromOrder(){
+  var o = orders.find(function(x){return String(x.id)===String(el("inv-order").value);});
+  if(!o) return;
+  el("inv-customer").value = o.customer_name || "";
+  el("inv-contact").value = o.contact || "";
+  el("inv-service").value = o.service || o.package || "";
+  var amt = amountFromPackage(o.package) || amountFromPackage(o.service);
+  if(amt) el("inv-amount").value = amt;
+}
+el("inv-order").addEventListener("change", fillInvoiceFromOrder);
+
+function money(amount, currency){
+  var n = Number(amount||0);
+  var sym = {USD:"$", BDT:"৳", AED:"AED "}[currency] || (currency+" ");
+  return sym + n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + " " + currency;
+}
+function generateInvoice(){
+  var amount = el("inv-amount").value, currency = el("inv-currency").value;
+  el("invoice").innerHTML =
+    "<div class='inv-head'><div><div class='inv-brand'>Al Mahir <span>Service</span></div>"+
+    "<div>Chittagong, Bangladesh · Serving clients worldwide</div>"+
+    "<div>Data entry · Logistics coordination · Document making · Summary reports</div></div>"+
+    "<div style='text-align:right'><div style='font-size:24px;font-weight:900'>INVOICE</div>"+
+    "<div>No: <strong>"+esc(el("inv-number").value)+"</strong></div>"+
+    "<div>Date: "+esc(el("inv-date").value)+"</div></div></div>"+
+    "<p><strong>Billed to:</strong> "+esc(el("inv-customer").value||"—")+
+    (el("inv-contact").value?"<br>"+esc(el("inv-contact").value):"")+"</p>"+
+    "<table><thead><tr><th>Service</th><th style='text-align:right'>Amount</th></tr></thead><tbody>"+
+    "<tr><td>"+esc(el("inv-service").value||"Service")+"</td>"+
+    "<td style='text-align:right'>"+esc(money(amount,currency))+"</td></tr></tbody></table>"+
+    "<div class='total'>Total: "+esc(money(amount,currency))+"</div>"+
+    (el("inv-notes").value.trim()?"<p>"+esc(el("inv-notes").value.trim())+"</p>":"")+
+    "<p style='margin-top:28px'>Thank you for choosing Al Mahir Service.</p>";
+  el("invoice").classList.remove("hidden");
+}
+el("inv-generate").addEventListener("click", generateInvoice);
+el("inv-print").addEventListener("click", function(){
+  if(el("invoice").classList.contains("hidden")) generateInvoice();
+  window.print();
+});
+
+/* ---------- Inventory ---------- */
+function loadItems(){
+  sb.from("inventory_items")
+    .select("id,part_name,part_no,brand,car_model,stock,price,created_at")
+    .order("created_at", {ascending:false})
+    .then(function(r){
+      if(r.error) throw r.error;
+      var items = r.data || [];
+      el("items-body").innerHTML = items.map(function(it){
+        var value = (Number(it.stock)||0) * (Number(it.price)||0);
+        return "<tr><td><strong>"+esc(it.part_name||"—")+"</strong></td><td>"+esc(it.part_no||"")+"</td>"+
+          "<td>"+esc(it.brand||"")+"</td><td>"+esc(it.car_model||"")+"</td>"+
+          "<td>"+esc(it.stock==null?"":it.stock)+"</td><td>"+esc(it.price==null?"":it.price)+"</td>"+
+          "<td>"+value.toLocaleString()+"</td>"+
+          "<td><button class='btn small' type='button' data-item-delete='"+esc(it.id)+"'>Delete</button></td></tr>";
+      }).join("") || "<tr><td colspan='8' class='muted'>No inventory items yet.</td></tr>";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-item-delete]"), function(btn){
+        btn.addEventListener("click", function(){
+          if(!confirm("Delete this inventory item?")) return;
+          sb.from("inventory_items").delete().eq("id", btn.getAttribute("data-item-delete")).then(function(r){
+            if(r.error){ alert("Delete failed: "+r.error.message); return; }
+            loadItems();
+          });
+        });
+      });
+    })
+    .catch(function(e){
+      el("items-body").innerHTML = "<tr><td colspan='8' class='err'>Could not load inventory: "+esc(e.message||e)+
+        " (add authenticated policies for inventory_items in Supabase if this is a permission error)</td></tr>";
+    });
+}
+el("inv-item-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var st = el("item-status"); st.className = "muted"; st.textContent = "Saving…";
+  var num = function(id){ var v = el(id).value.trim(); return v===""?null:Number(v); };
+  sb.from("inventory_items").insert({
+    part_name: el("it-name").value.trim() || null,
+    part_no: el("it-no").value.trim() || null,
+    brand: el("it-brand").value.trim() || null,
+    car_model: el("it-model").value.trim() || null,
+    stock: num("it-stock"), price: num("it-price")
+  }).then(function(r){
+    if(r.error) throw r.error;
+    st.className = "ok"; st.textContent = "Item saved.";
+    ev.target.reset(); loadItems();
+  }).catch(function(e){ st.className = "err"; st.textContent = "Save failed: " + (e.message||e); });
+});
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js").catch(function(){});});}</script>
+</body></html>
