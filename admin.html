@@ -141,6 +141,7 @@ footer{background:var(--navy);color:#d7e2ec;text-align:center;padding:24px 20px}
 var SUPABASE_URL = "https://sjpuglcwdkpdswtlpugq.supabase.co";
 var SUPABASE_KEY = "sb_publishable_NnPn1g9a9x4KWl4tM8A9Vg_d-d4rQwA";
 var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+window.__almahirSb = sb;
 var STATUSES = ["new","contacted","in_progress","done","cancelled"];
 var orders = [];
 
@@ -456,4 +457,5 @@ function init(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+<script src="adam-panel.js"></script>
 </body></html>
