@@ -19,7 +19,7 @@
       paid: "Paid", unpaid: "Awaiting payment", awaiting: "Awaiting completion",
       acct: "Request account number", acctSent: "Account number requested — it will be sent to you, never shown publicly.",
       open: "Open", doing: "In progress", waiting: "Waiting for you", done: "Done",
-      refresh: "Refresh", proofSaved: "Payment proof saved.", aed: "AED" },
+      refresh: "Refresh", proofSaved: "Payment proof saved.", aed: "AED", proofImg: "Proof image from Adam" },
     ar: { title: "آدم — تقنية المعلومات الخارجي", intro: "أرسل طلب صيانة أو تطوير إلى آدم. لا يُحتسب أي مبلغ عن عمل لم تطلبه.",
       prices: "أسعار آدم", newReq: "طلب جديد إلى آدم", subject: "الموضوع", details: "التفاصيل",
       tier: "حجم العمل", send: "إرسال الطلب", sending: "جارٍ الإرسال…", sent: "أُرسل الطلب إلى آدم.",
@@ -28,7 +28,7 @@
       paid: "مدفوع", unpaid: "بانتظار الدفع", awaiting: "بانتظار الإنجاز",
       acct: "طلب رقم الحساب", acctSent: "طُلب رقم الحساب — سيُرسل إليك ولن يظهر علنًا أبدًا.",
       open: "مفتوح", doing: "قيد التنفيذ", waiting: "بانتظارك", done: "منجز",
-      refresh: "تحديث", proofSaved: "حُفظ إثبات الدفع.", aed: "درهم" }
+      refresh: "تحديث", proofSaved: "حُفظ إثبات الدفع.", aed: "درهم", proofImg: "صورة الإثبات من آدم" }
   };
   function lang() {
     var l = (document.documentElement.lang || "en").toLowerCase();
@@ -65,6 +65,34 @@
     load();
   }
 
+  /* Adam proof images: reply may carry [proof:dashboard-control]
+     (bundled proof, loaded on demand) or [proof-image:https://…png]. */
+  function replyHtml(L, reply) {
+    var marker = "[proof:dashboard-control]";
+    var hasBundled = reply.indexOf(marker) >= 0;
+    var text = reply.split(marker).join("").trim();
+    var img = "";
+    var m = text.match(/\[proof-image:(https:\/\/[^\]\s]+)\]/);
+    if (m) { img = m[1]; text = text.replace(m[0], "").trim(); }
+    var html = text ? "<p class='msg'><strong>Adam:</strong> " + esc(text) + "</p>" : "";
+    if (img) html += "<p><img alt='" + esc(L.proofImg) + "' src='" + esc(img) +
+      "' style='max-width:100%;height:auto;border-radius:8px'></p>";
+    if (hasBundled) html += "<p><img alt='" + esc(L.proofImg) +
+      "' data-adam-proof='dashboard' style='max-width:100%;height:auto;border-radius:8px'></p>";
+    return html;
+  }
+  function loadProofImages(box) {
+    var imgs = box.querySelectorAll("img[data-adam-proof='dashboard']");
+    if (!imgs.length) return;
+    var apply = function () {
+      if (!window.__adamProofDashboard) return;
+      Array.prototype.forEach.call(imgs, function (i) { i.src = window.__adamProofDashboard; });
+    };
+    if (window.__adamProofDashboard) { apply(); return; }
+    var s = document.createElement("script");
+    s.src = "adam-proof-dashboard.js"; s.onload = apply;
+    document.head.appendChild(s);
+  }
   function statusLabel(L, s) {
     return { open: L.open, doing: L.doing, waiting_owner: L.waiting, done: L.done }[s] || s || L.open;
   }
@@ -92,11 +120,11 @@
             : "";
           return "<div class='card' style='margin-bottom:12px'><strong>" + esc(t.title) + "</strong>" +
             "<p class='msg'>" + esc(t.body) + "</p>" +
-            (t.reply ? "<p class='msg'><strong>Adam:</strong> " + esc(t.reply) + "</p>" : "") +
+            (t.reply ? replyHtml(L, t.reply) : "") +
             "<p class='muted'>" + L.status + ": " + esc(statusLabel(L, t.status)) + " · " +
             L.amount + ": " + amount + " " + L.aed + " · " + esc(pay) + "</p>" + payBlock + "</div>";
         }).join("");
-        wire(box);
+        wire(box); loadProofImages(box);
       })
       .catch(function () { box.innerHTML = "<p class='err'>" + L.loadErr + "</p>"; });
   }
