@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact / Order — Al Mahir Service</title><meta name="description" content="Order data entry, logistics, document or summary report services from Al Mahir Service.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101c28">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--surface:#fff;--ink:#121a22;--muted:#5a6874;--line:#d3dbe2;--navy:#101c28;--navy2:#182b3d;--red:#c1272d;--yellow:#ffd23f}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1218;--surface:#151f29;--ink:#edf2f6;--muted:#a7b4c0;--line:#2a3a49}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.6}
+header{background:var(--navy);color:#fff}.bar{max-width:1100px;margin:auto;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:900;color:#fff;text-decoration:none}.brand small{display:block;color:#b9c8d6;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}nav a{color:#d7e2ec;text-decoration:none;font-weight:700;padding:8px 11px;border-radius:9px}nav a:hover,nav a.active{background:rgba(255,255,255,.12);color:#fff}nav a.cta{background:var(--yellow);color:#3d3200}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff}.hero .wrap{padding:52px 20px}.wrap{max-width:1100px;margin:auto;padding:36px 20px}
+.eyebrow{color:var(--yellow);font-family:monospace;letter-spacing:.12em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:14px 0}h2{margin-top:0}
+.lede{color:#c9d6e2;font-size:18px;max-width:42em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(16,28,40,.08)}.price{font-size:34px;font-weight:900}
+.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:12px 20px;border-radius:12px;border:0;cursor:pointer}
+.muted{color:var(--muted)}footer{background:var(--navy);color:#d7e2ec;text-align:center;padding:24px 20px}footer a{color:var(--yellow);margin:0 7px}
+label{display:block;font-weight:700;margin:14px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+</style></head><body>
+<header><div class="bar"><a class="brand" href="index.html">Al Mahir Service<small>Chittagong · Bangladesh · Worldwide</small></a><nav><a href="index.html" class="">Home</a><a href="services.html" class="">Services</a><a href="logistics.html" class="">Logistics</a><a href="prices.html" class="">Prices</a><a href="contact.html" class="cta">Contact / Order</a></nav></div></header>
+<div class="hero"><div class="wrap"><span class="eyebrow">Contact</span><h1>Message us to order</h1><p class="lede">Build your order message below and send it to us. We reply with price confirmation and next steps.</p></div></div>
+<main class="wrap"><div class="card"><h2>Build your order message</h2>
+<p class="muted">Fill this in, copy the message, and send it to us on WhatsApp, Facebook or Fiverr. (Contact number/link will be added here soon — please message us through the channel where you found Al Mahir Service.)</p>
+<label>Your name / shop<input id="f-name" placeholder="e.g. Rahman Motors"></label>
+<label>Service<select id="f-package"><option>Basic — $15</option><option>Standard — $30</option><option>Premium — $50</option><option>Data entry — ask for quote</option><option>Logistics coordinator / documents — ask for quote</option><option>Document making — ask for quote</option><option>Summary reports / code lists — ask for quote</option></select></label>
+<label>About how many rows / records?<input id="f-rows" placeholder="e.g. 500"></label>
+<label>File type<select id="f-format"><option>Excel</option><option>Google Sheets</option><option>Not sure — please suggest</option></select></label>
+<label>What do you need?<textarea id="f-notes" rows="4" placeholder="Describe your data or documents"></textarea></label>
+<label>Your message<textarea id="order-message" rows="7" readonly></textarea></label>
+<p><button class="btn" id="copy-btn" type="button">Copy message</button> <span id="copy-status" class="muted"></span></p></div>
+<script>
+function build(){var v=id=>document.getElementById(id).value.trim();var L=["Hello Al Mahir Service, I would like to order a service."];
+if(v("f-name"))L.push("Name / shop: "+v("f-name"));L.push("Service: "+v("f-package"));
+if(v("f-rows"))L.push("About how many rows / records: "+v("f-rows"));L.push("File type: "+v("f-format"));
+if(v("f-notes"))L.push("What I need: "+v("f-notes"));L.push("Please confirm the price and next steps. Thank you.");
+document.getElementById("order-message").value=L.join("\n");}
+["f-name","f-package","f-rows","f-format","f-notes"].forEach(id=>{document.getElementById(id).addEventListener("input",build);document.getElementById(id).addEventListener("change",build);});
+document.getElementById("copy-btn").addEventListener("click",function(){var t=document.getElementById("order-message");
+function done(){document.getElementById("copy-status").textContent="Copied — paste it in WhatsApp, Facebook or Fiverr.";}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){t.select();document.execCommand("copy");done();});}
+else{t.select();document.execCommand("copy");done();}});
+build();
+</script></main>
+<footer><strong>Al Mahir Service</strong> · Chittagong, Bangladesh · Serving clients worldwide<br>
+<a href="index.html">Home</a><a href="services.html">Services</a><a href="logistics.html">Logistics</a><a href="prices.html">Prices</a><a href="contact.html">Contact / Order</a></footer>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
+</body></html>
